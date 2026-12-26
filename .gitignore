@@ -1,0 +1,7 @@
+_BookForgeConfig
+_BookForgeConfig.json
+*.exe
+*.zip
+node_modules/
+_dist_temp/
+crash.log

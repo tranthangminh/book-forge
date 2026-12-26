@@ -1,0 +1,55 @@
+# Builds the app and drafts a GitHub Release for the top version in CHANGELOG.md.
+# Does nothing while the top of the changelog is "Unreleased" or when that version already has a release.
+# Review the draft, then press Publish.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  draft:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and draft the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lines = [IO.File]::ReadAllLines("$PWD/CHANGELOG.md")
+          $start = 0
+          while ($start -lt $lines.Count -and $lines[$start] -notmatch '^## ') { $start++ }
+          if ($start -eq $lines.Count) { throw 'No "## " heading in CHANGELOG.md' }
+          $title = $lines[$start].Substring(3)
+          if ($title -match 'Unreleased') { Write-Host 'Top changes are unreleased'; exit 0 }
+          if ($title -notmatch '^v?(\d+\.\d+\.\d+)') { throw "No version in heading: $title" }
+          $version = $Matches[1]
+          $end = $start + 1
+          while ($end -lt $lines.Count -and $lines[$end] -notmatch '^## ') { $end++ }
+          $notes = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
+
+          $tags = @(gh release list --limit 200 --json tagName --jq '.[].tagName')
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the releases' }
+          if ($tags -contains "v$version") { Write-Host "v$version already has a release"; exit 0 }
+
+          npm ci --prefix for_zip/script --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
+          cmd /c ".\build.bat < nul"
+          $zip = @(Get-ChildItem -Filter "Book Forge by Max v$version*.zip")
+          if ($zip.Count -ne 1) { throw "Build failed or build.bat does not say $version" }
+          $file = $zip[0].Name
+          $built = (Get-Item 'Book Forge by Max.exe').VersionInfo.ProductVersion
+          if ($built -ne $version) { throw "CHANGELOG.md says $version but the app says $built" }
+
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash
+          "$notes`n`n---`nBeta. Windows 10 / 11, needs Node.js 22.12 or later. Not code signed.`n`nSHA-256: ``$hash``" | Set-Content notes.md -Encoding utf8
+          gh release create "v$version" $file --draft --title "Book Forge by Max v$version" --notes-file notes.md --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Could not create the release' }
