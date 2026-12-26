@@ -111,7 +111,7 @@ Thông thường, khi bóc tách một cuốn sách PDF để dịch thuật ho�
 ## 🚀 4. Hướng Dẫn Cài Đặt & Khởi Chạy Lần Đầu
 
 ### Bước 1: Tải về ứng dụng
-- Tải file nén phát hành chính thức: **`Book Forge by Max v1.0.2 (Beta).zip`**.
+- Tải file nén phát hành chính thức: **`Book.Forge.by.Max.zip`**.
 - Giải nén file `.zip` vào bất kỳ thư mục nào trên máy tính của bạn (Ví dụ: `D:\Book Forge by Max\`).
 
 ### Bước 2: Chuẩn bị Node.js

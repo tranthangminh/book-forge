@@ -101,13 +101,9 @@ echo.
 
 set "DIST_TEMP=%~dp0_dist_temp"
 set "PACKAGE_NAME=Book Forge by Max"
-set "ZIP_NAME=Book Forge by Max v1.0.2 (Beta).zip"
+set "ZIP_NAME=Book Forge by Max.zip"
 set "FOR_ZIP_DIR=%~dp0for_zip"
-:: The ZIP goes to the website repo when it is on this machine, else next to this script
-set "OUT_DIR=%~dp0"
-set "WEB_DIR=%~dp0..\..\tranthangminh.github.io\products\Windows Apps"
-if exist "!WEB_DIR!\" for %%I in ("!WEB_DIR!") do set "OUT_DIR=%%~fI\"
-set "ZIP_OUT=!OUT_DIR!!ZIP_NAME!"
+set "ZIP_OUT=%~dp0!ZIP_NAME!"
 
 :: Detect 7-Zip (Multi-threaded fast compressor)
 set "SEVENZIP="
@@ -144,7 +140,6 @@ if !ERRORLEVEL! neq 0 (
 
 echo [*] Compressing into release ZIP: !ZIP_NAME!...
 if exist "!ZIP_OUT!" del /f /q "!ZIP_OUT!" >nul 2>&1
-if exist "%~dp0!ZIP_NAME!" del /f /q "%~dp0!ZIP_NAME!" >nul 2>&1
 
 if defined SEVENZIP (
     echo [*] Engine     : !GREEN!7-Zip Multi-threaded!RESET!
